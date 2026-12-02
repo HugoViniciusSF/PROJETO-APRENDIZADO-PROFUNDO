@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Editor local de polígonos para vagas de estacionamento." />
+    <title>Editor de vagas</title>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="topo-conteudo">
+        <div class="marca">
+          <span class="icone-marca" aria-hidden="true">P</span>
+          <div>
+            <h1>Editor de vagas</h1>
+            <p>Demarque vagas em um quadro do vídeo.</p>
+          </div>
+        </div>
+        <div class="acoes-topo">
+          <button id="abrir-video" type="button">Abrir vídeo</button>
+          <button id="exportar" type="button" disabled>Exportar JSON</button>
+          <button id="iniciar" class="primario" type="button" disabled>Iniciar detecção</button>
+          <input id="arquivo-video" type="file" accept="video/*,.mp4,.webm,.mov" hidden />
+        </div>
+      </div>
+    </header>
+
+    <nav class="abas" aria-label="Modo do editor">
+      <button id="aba-demarcar" type="button" aria-pressed="true">Demarcar vagas</button>
+      <button id="aba-detectar" type="button" aria-pressed="false">Detectar em vídeos salvos</button>
+    </nav>
+
+    <main class="editor">
+      <section class="painel visualizacao" aria-labelledby="titulo-video">
+        <div class="painel-cabecalho">
+          <h2 id="titulo-video">Quadro de referência</h2>
+          <span id="tempo" class="metadado" hidden></span>
+        </div>
+        <div class="palco">
+          <div id="vazio" class="vazio">
+            <span class="icone-quadro" aria-hidden="true"></span>
+            <strong id="titulo-vazio">Nenhum vídeo aberto</strong>
+            <p id="texto-vazio">Abra um vídeo gravado para escolher o quadro.</p>
+          </div>
+          <video id="video" controls playsinline muted preload="auto" aria-label="Vídeo do estacionamento" hidden></video>
+          <canvas id="quadro" aria-label="Quadro para demarcar as vagas" hidden></canvas>
+        </div>
+        <div class="painel-rodape">
+          <div class="arquivo">
+            <strong id="nome-video">Vídeo local</strong>
+            <span id="resolucao" class="metadado">MP4, WebM ou outro formato aceito pelo navegador</span>
+          </div>
+          <button id="fixar-quadro" type="button" disabled>Fixar quadro</button>
+          <button id="trocar-quadro" type="button" hidden>Trocar quadro</button>
+        </div>
+      </section>
+
+      <section id="painel-vagas" class="painel vagas" aria-labelledby="titulo-vagas">
+        <div class="painel-cabecalho">
+          <h2 id="titulo-vagas">Vagas</h2>
+          <button id="importar" class="discreto" type="button" disabled>Importar JSON</button>
+          <input id="arquivo-json" type="file" accept=".json,application/json" hidden />
+        </div>
+        <form id="form-vaga" class="form-vaga">
+          <label for="nome-vaga">Nome da vaga</label>
+          <input id="nome-vaga" type="text" maxlength="48" value="A1" autocomplete="off" disabled />
+          <p class="ajuda" id="ajuda-pontos">Fixe um quadro para começar a demarcar.</p>
+          <div class="acoes-vaga">
+            <button id="desfazer" type="button" disabled>Desfazer ponto</button>
+            <button id="limpar-pontos" class="discreto" type="button" disabled>Limpar pontos</button>
+          </div>
+          <button id="concluir" class="primario" type="submit" disabled>Adicionar vaga</button>
+        </form>
+        <div class="vagas-salvas">
+          <h3 id="contagem">0 vagas demarcadas</h3>
+          <p id="lista-vazia" class="ajuda">As vagas adicionadas aparecem aqui.</p>
+          <ul id="lista-vagas" aria-labelledby="contagem"></ul>
+        </div>
+      </section>
+
+      <section id="painel-biblioteca" class="painel" aria-labelledby="titulo-biblioteca" hidden>
+        <div class="painel-cabecalho">
+          <h2 id="titulo-biblioteca">Vídeos salvos</h2>
+        </div>
+        <div class="form-vaga biblioteca">
+          <label for="video-salvo">Pasta e vídeo</label>
+          <select id="video-salvo"></select>
+          <button id="abrir-salvo" type="button" disabled>Abrir vídeo salvo</button>
+          <p id="info-biblioteca" class="ajuda"></p>
+          <button id="salvar-resultados" class="primario" type="button" disabled>Salvar resultados</button>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <dialog id="modal-salvar" aria-labelledby="titulo-modal">
+      <form id="form-salvar">
+        <div class="cabecalho-modal">
+          <h2 id="titulo-modal">Salvar demarcação</h2>
+          <p>Escolha onde guardar o vídeo e as vagas em <code>data/videos/</code>.</p>
+        </div>
+        <div class="corpo-modal">
+          <div id="opcao-existente" class="opcao-salvar" hidden>
+            <label><input id="modo-existente" type="radio" name="modo" value="substituir" /> Usar pasta existente</label>
+            <select id="destino-existente" aria-label="Pasta existente"></select>
+            <p class="ajuda">O vídeo fica na pasta e o JSON das vagas é atualizado.</p>
+          </div>
+          <div class="opcao-salvar">
+            <label><input id="modo-novo" type="radio" name="modo" value="nova" /> Criar pasta nova</label>
+            <label for="nome-pasta">Nome da pasta</label>
+            <input id="nome-pasta" type="text" maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,63}" autocomplete="off" />
+            <p class="ajuda">Use letras, números, hífen ou sublinhado.</p>
+          </div>
+          <p id="mensagem-modal" class="ajuda" role="status"></p>
+        </div>
+        <div class="acoes-modal">
+          <button id="cancelar-salvar" type="button">Cancelar</button>
+          <button id="confirmar-salvar" type="submit" class="primario">Salvar vídeo e vagas</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
