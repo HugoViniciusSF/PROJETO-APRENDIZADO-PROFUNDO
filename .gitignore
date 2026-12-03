@@ -18,12 +18,17 @@ frontend/dist/
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
-# Datasets
-data/*
-!data/.gitkeep
+# Datasets externos e arquivos compactados
 datasets/
 *.tar.gz
 *.zip
+
+# Dados versionados do projeto
+/data/**
+!/data/**/
+!/data/.gitkeep
+!/data/**/*.json
+!/data/**/*.csv
 
 # Pesos, checkpoints e modelos salvos
 *.pt
@@ -32,6 +37,7 @@ datasets/
 *.ckpt
 *.h5
 *.pkl
+!/data/yolo26n.pt
 
 # Logs de experimentos e tracking
 mlruns/
