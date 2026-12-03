@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream, existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
@@ -66,8 +66,10 @@ async function executarPython(script, argumentos, mensagemErro, opcoes = {}) {
 }
 
 function editorLocal() {
-  const biblioteca = criarBiblioteca(join(raiz, "data", "videos"), (video, manifesto, saida) =>
-    executarPython("src/exportar_video.py", [video, manifesto, saida], "Não foi possível gerar o MP4 anotado."));
+  const biblioteca = criarBiblioteca(join(raiz, "data", "videos"), async (video, manifesto, saida) => {
+    await executarPython("src/exportar_video.py", [video, manifesto, saida], "Não foi possível gerar o MP4 anotado.");
+    if (process.platform === "darwin") await executar("/usr/bin/chflags", ["-R", "nohidden", dirname(saida)]);
+  });
   const revisao = criarRevisao(biblioteca, executarPython);
   let ocupado = false;
   let ultimaExecucao = null;
