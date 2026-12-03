@@ -222,5 +222,5 @@ export function criarBiblioteca(base, exportarVideo) {
     }
   }
 
-  return { listar, localizarVideo, carregarVagas, salvarVagas, servirVideo, salvarResultados };
+  return { listar, localizarPasta, localizarVideo, carregarVagas, salvarVagas, servirVideo, salvarResultados };
 }

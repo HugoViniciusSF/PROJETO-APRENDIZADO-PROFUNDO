@@ -1,0 +1,46 @@
+.revisao { grid-template-columns: minmax(0, 1fr) minmax(19.5rem, 23rem); }
+.escolher-revisao { grid-column: 1 / -1; }
+.escolher-revisao select { flex: 1; width: auto; min-width: 0; }
+.escolher-revisao > p:empty, .acoes-revisao > p:empty { display: none; }
+.revisao img { display: block; width: 100%; height: auto; }
+.controle-quadro { justify-content: flex-start; flex-wrap: wrap; }
+.controle-quadro label { margin-left: auto; font-size: .875rem; }
+.controle-quadro select {
+  min-height: 2.55rem;
+  padding: .5rem;
+  border: 1px solid var(--borda);
+  border-radius: .5rem;
+  background: var(--fundo);
+  color: inherit;
+}
+.vagas-revisao { margin: 0; padding: 0 1rem; list-style: none; }
+.vagas-revisao li { padding-block: .65rem; border-top: 1px solid var(--borda); }
+.vaga-rotulo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.vaga-rotulo strong { min-width: 0; overflow-wrap: anywhere; }
+.vaga-rotulo .acoes-vaga { flex-shrink: 0; }
+.vaga-rotulo button[aria-pressed="true"] { background: #dcefe5; border-color: #99c4ae; color: #123e30; }
+.vaga-previsoes { margin-top: .35rem; }
+.acoes-revisao { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var(--borda); }
+.acoes-revisao > p { width: 100%; overflow-wrap: anywhere; }
+.ajuda.erro { color: #93372e; }
+.resultado-revisao { padding: .75rem 1rem 1rem; border-top: 1px solid var(--borda); }
+.resultado-revisao h3 { font-size: .95rem; }
+.resumo-revisao { margin-top: .35rem; }
+.resultado-revisao table { width: 100%; border-collapse: collapse; margin-block: .4rem; font-size: .85rem; }
+.resultado-revisao th, .resultado-revisao td { padding: .4rem .2rem; border-bottom: 1px solid var(--borda); text-align: left; }
+.resultado-revisao tr > :not(:first-child) { text-align: right; }
+.resultado-revisao td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.legenda-revisao { margin-top: .9rem; padding: .75rem; border-radius: .5rem; background: #f2f6f4; }
+.legenda-revisao h4 { margin: 0 0 .45rem; font-size: .875rem; }
+.legenda-revisao dl { margin: 0; }
+.legenda-revisao dt { color: #24372f; font-weight: 650; }
+.legenda-revisao dt:not(:first-child) { margin-top: .55rem; }
+.legenda-revisao dd { margin: .1rem 0 0; }
+
+@media (min-width: 881px) {
+  #painel-quadro { position: sticky; top: 1rem; }
+}
+
+@media (max-width: 880px) {
+  .revisao { grid-template-columns: 1fr; }
+}

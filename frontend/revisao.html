@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Revisão de ocupação</title>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="topo-conteudo">
+        <div class="marca">
+          <span class="icone-marca" aria-hidden="true">P</span>
+          <h1>Revisão de ocupação</h1>
+        </div>
+        <a class="link-editor" href="./index.html">Voltar ao editor</a>
+      </div>
+    </header>
+
+    <main class="editor revisao">
+      <form id="abrir-revisao" class="painel form-vaga escolher-revisao">
+        <label for="execucao-revisao">Detecção salva</label>
+        <div class="acoes-topo">
+          <select id="execucao-revisao" required disabled><option value="">Carregando detecções</option></select>
+          <button id="abrir-execucao" class="primario" type="submit" disabled>Abrir detecção</button>
+        </div>
+        <p id="status-revisao" class="ajuda" role="status"></p>
+      </form>
+
+      <section id="painel-quadro" class="painel" aria-labelledby="titulo-quadro" hidden>
+        <div class="painel-cabecalho">
+          <h2 id="titulo-quadro">Quadro original</h2>
+          <span id="indice-quadro" class="metadado"></span>
+        </div>
+        <div class="palco quadro-revisao">
+          <p id="estado-quadro" class="vazio" role="status">Carregando quadro</p>
+          <img id="imagem-quadro" alt="Quadro original do estacionamento" hidden />
+          <canvas id="contornos-quadro" class="sobre-video" aria-hidden="true" hidden></canvas>
+        </div>
+        <div class="painel-rodape controle-quadro">
+          <button id="anterior-quadro" type="button">Anterior</button>
+          <label for="instante-quadro">Instante</label>
+          <select id="instante-quadro"></select>
+          <button id="proximo-quadro" type="button">Próximo</button>
+        </div>
+      </section>
+
+      <section id="painel-revisao" class="painel" aria-labelledby="titulo-vagas" hidden>
+        <div class="painel-cabecalho">
+          <h2 id="titulo-vagas">Vagas no quadro</h2>
+          <span id="progresso-revisao" class="metadado" role="status"></span>
+        </div>
+        <ul id="vagas-revisao" class="vagas-revisao"></ul>
+        <div class="painel-rodape acoes-revisao">
+          <button id="salvar-rotulos" type="button" disabled>Salvar CSV</button>
+          <button id="avaliar-revisao" class="primario" type="button" disabled>Avaliar</button>
+          <p id="status-rotulos" class="ajuda" role="status"></p>
+        </div>
+        <section id="painel-metricas" class="resultado-revisao" aria-labelledby="titulo-metricas" hidden>
+          <h3 id="titulo-metricas">Resultado da avaliação</h3>
+          <p id="cobertura-revisao" class="ajuda resumo-revisao"></p>
+          <p id="distribuicao-revisao" class="ajuda" hidden></p>
+          <table aria-label="Métricas da avaliação">
+            <thead>
+              <tr>
+                <th scope="col">Métrica</th>
+                <th scope="col">No quadro</th>
+                <th scope="col">Estado confirmado</th>
+              </tr>
+            </thead>
+            <tbody id="metricas-revisao"></tbody>
+          </table>
+          <section class="legenda-revisao" aria-labelledby="titulo-legenda">
+            <h4 id="titulo-legenda">Como ler o resultado</h4>
+            <dl class="ajuda">
+              <dt>No quadro</dt>
+              <dd>Previsão baseada apenas na imagem do instante avaliado.</dd>
+              <dt>Estado confirmado</dt>
+              <dd>Estado exibido no mesmo instante, considerando os quadros anteriores. Uma mudança precisa aparecer em três amostras seguidas.</dd>
+              <dt>F1 e recall</dt>
+              <dd>O F1 combina precisão e recall. O recall indica a porcentagem de vagas ocupadas que o sistema identificou.</dd>
+              <dt>Precisão e acurácia</dt>
+              <dd>A precisão indica o percentual de acertos entre as previsões de ocupada. A acurácia mede o percentual de acertos entre todas as previsões avaliadas.</dd>
+            </dl>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="./src/revisao.ts"></script>
+  </body>
+</html>

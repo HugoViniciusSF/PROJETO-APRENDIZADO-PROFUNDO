@@ -71,6 +71,19 @@ export const styles = `
   .abas { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: 1rem; }
   .abas button { border-color: transparent; background: transparent; }
   .abas button[aria-pressed="true"] { background: #e3eee8; border-color: #c9ddd1; color: var(--acento); }
+  .link-editor {
+    display: inline-flex;
+    align-items: center;
+    padding: .5rem .85rem;
+    border: 1px solid var(--borda);
+    border-radius: .5rem;
+    color: var(--acento);
+    font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .link-editor:hover { background: #e6f0eb; }
+  .link-editor:focus-visible { outline: 2px solid var(--acento-foco); outline-offset: 3px; }
 
   .editor {
     display: grid;

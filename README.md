@@ -21,9 +21,22 @@ As instruções para executar o editor estão em `frontend/README.md`.
 
 As gravações do estacionamento serão separadas por sessão entre validação e teste. Os rótulos de vaga livre ou ocupada serão conferidos nos quadros originais.
 
+Os arquivos JSON e CSV de `data/` e os pesos pré-treinados em `data/yolo26n.pt` são versionados. Os vídeos ficam na cópia local do projeto.
+
 ### Experimento
 
 A comparação usa as previsões do YOLO26n pré-treinado nos mesmos quadros e vagas para medir o efeito do filtro temporal sobre os estados de ocupação.
+
+Para calcular as métricas, use o `deteccao.json` salvo pelo editor e um CSV com as colunas `instante_s`, `vaga` e `ocupada`. Use `0` para livre e `1` para ocupada. Execute na raiz do projeto, substituindo os caminhos pelos arquivos da gravação avaliada.
+
+```bash
+.venv/bin/python src/avaliar_ocupacao.py \
+  caminho/da/execucao/deteccao.json \
+  caminho/dos/rotulos.csv \
+  caminho/da/execucao/avaliacao.json
+```
+
+O `avaliacao.json` registra as métricas, as matrizes de confusão e os erros por vaga e instante com e sem o filtro temporal.
 
 ### Métricas e metas
 
@@ -44,6 +57,6 @@ A comparação usa as previsões do YOLO26n pré-treinado nos mesmos quadros e v
 ├── notebooks/      # preparação dos dados por sessão e avaliação com MLflow
 ├── src/            # inferência, classificação por vaga e exportação de vídeo
 ├── frontend/       # editor de vagas e reprodução das detecções
-├── data/           # vídeos gravados, demarcações e resultados locais
+├── data/           # vídeos gravados, demarcações e resultados de avaliação
 └── README.md
 ```

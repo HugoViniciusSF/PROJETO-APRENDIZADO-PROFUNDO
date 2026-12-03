@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { defineConfig } from "vite";
 import { criarBiblioteca, erroApi, lerPoligonos } from "./biblioteca.mjs";
+import { criarRevisao } from "./revisao.mjs";
 
 const executar = promisify(execFile);
 const raiz = fileURLToPath(new URL("../", import.meta.url));
@@ -37,22 +38,23 @@ async function lerFormulario(req) {
   }
 }
 
-async function lerIdentificador(req) {
-  if (!tamanhoValido(req, 1024)) throw erroApi(400, "Envie o identificador da execução.");
+async function lerJson(req, maximo, mensagem) {
+  if (!tamanhoValido(req, maximo)) throw erroApi(400, mensagem);
   const partes = [];
   for await (const parte of req) partes.push(parte);
   try {
-    const { id } = JSON.parse(Buffer.concat(partes).toString("utf8"));
-    return id;
+    const dados = JSON.parse(Buffer.concat(partes).toString("utf8"));
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) throw new TypeError();
+    return dados;
   } catch {
-    throw erroApi(400, "Envie o identificador da execução.");
+    throw erroApi(400, mensagem);
   }
 }
 
 async function executarPython(script, argumentos, mensagemErro, opcoes = {}) {
   const python = process.env.PYTHON_EXECUTABLE || (existsSync(ambiente) ? ambiente : "python3");
   try {
-    await executar(python, [script, ...argumentos], {
+    return await executar(python, [script, ...argumentos], {
       cwd: raiz,
       env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
       ...opcoes,
@@ -66,6 +68,7 @@ async function executarPython(script, argumentos, mensagemErro, opcoes = {}) {
 function editorLocal() {
   const biblioteca = criarBiblioteca(join(raiz, "data", "videos"), (video, manifesto, saida) =>
     executarPython("src/exportar_video.py", [video, manifesto, saida], "Não foi possível gerar o MP4 anotado."));
+  const revisao = criarRevisao(biblioteca, executarPython);
   let ocupado = false;
   let ultimaExecucao = null;
 
@@ -132,7 +135,7 @@ function editorLocal() {
             return responder(200, await biblioteca.salvarVagas(await lerFormulario(req)));
           }
           if (metodo === "POST" && pathname === "/videos/resultados") {
-            const id = await lerIdentificador(req);
+            const { id } = await lerJson(req, 1024, "Envie o identificador da execução.");
             const execucao = ultimaExecucao;
             if (!execucao || execucao.id !== id) throw erroApi(409, "Rode a detecção novamente para salvar o resultado.");
             if (execucao.salvando) throw erroApi(409, "O resultado já está sendo salvo.");
@@ -143,6 +146,24 @@ function editorLocal() {
             } finally {
               execucao.salvando = false;
             }
+          }
+          if (metodo === "GET" && pathname === "/revisao") return responder(200, await revisao.listar());
+          if (metodo === "GET" && pathname === "/revisao/execucao") {
+            return responder(200, await revisao.abrir(searchParams.get("pasta"), searchParams.get("execucao")));
+          }
+          if (metodo === "GET" && pathname === "/revisao/quadro") {
+            const imagem = await revisao.quadro(searchParams.get("pasta"), searchParams.get("execucao"), searchParams.get("indice"));
+            if (res.destroyed) return;
+            res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-store" });
+            return res.end(imagem);
+          }
+          if (metodo === "POST" && pathname === "/revisao/rotulos") {
+            const { pasta, execucao, versao, rotulos } = await lerJson(req, 5 * 1024 * 1024, "Envie os rótulos da revisão.");
+            return responder(200, await revisao.salvar(pasta, execucao, versao, rotulos));
+          }
+          if (metodo === "POST" && pathname === "/revisao/avaliacao") {
+            const { pasta, execucao, versao } = await lerJson(req, 1024, "Envie a execução e o CSV salvo para avaliar.");
+            return responder(200, await revisao.avaliar(pasta, execucao, versao));
           }
           if (metodo === "POST" && pathname === "/deteccao") {
             if (ocupado) throw erroApi(409, "Já há uma detecção em andamento.");
@@ -169,4 +190,14 @@ function editorLocal() {
   return { name: "editor-local", configureServer: configurar, configurePreviewServer: configurar };
 }
 
-export default defineConfig({ plugins: [editorLocal()] });
+export default defineConfig({
+  plugins: [editorLocal()],
+  build: {
+    rollupOptions: {
+      input: {
+        editor: fileURLToPath(new URL("./index.html", import.meta.url)),
+        revisao: fileURLToPath(new URL("./revisao.html", import.meta.url)),
+      },
+    },
+  },
+});
