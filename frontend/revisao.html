@@ -33,40 +33,42 @@
         <p id="status-revisao" class="ajuda" role="status"></p>
       </form>
 
-      <section id="painel-quadro" class="painel" aria-labelledby="titulo-quadro">
-        <div class="painel-cabecalho">
-          <h2 id="titulo-quadro">Quadro original</h2>
-          <span id="indice-quadro" class="metadado"></span>
-        </div>
-        <div id="navegacao-quadros" class="barra-painel controle-quadro" hidden>
-          <div class="seletor-instante">
-            <label for="instante-quadro">Instante</label>
-            <select id="instante-quadro"></select>
+      <div class="paineis-revisao">
+        <section id="painel-quadro" class="painel" aria-labelledby="titulo-quadro">
+          <div class="painel-cabecalho">
+            <h2 id="titulo-quadro">Quadro original</h2>
+            <span id="indice-quadro" class="metadado"></span>
           </div>
-          <div class="acoes-vaga">
-            <button id="anterior-quadro" type="button">Anterior</button>
-            <button id="proximo-quadro" type="button">Próximo</button>
+          <div id="navegacao-quadros" class="barra-painel controle-quadro" hidden>
+            <div class="seletor-instante">
+              <label for="instante-quadro">Instante</label>
+              <select id="instante-quadro"></select>
+            </div>
+            <div class="acoes-vaga">
+              <button id="anterior-quadro" type="button">Anterior</button>
+              <button id="proximo-quadro" type="button">Próximo</button>
+            </div>
           </div>
-        </div>
-        <div class="palco quadro-revisao">
-          <p id="estado-quadro" class="vazio" role="status">Abra uma detecção para ver os quadros.</p>
-          <img id="imagem-quadro" alt="Quadro original do estacionamento" hidden />
-          <canvas id="contornos-quadro" class="sobre-video" aria-hidden="true" hidden></canvas>
-        </div>
-      </section>
+          <div class="palco quadro-revisao">
+            <p id="estado-quadro" class="vazio" role="status">Abra uma detecção para ver os quadros.</p>
+            <img id="imagem-quadro" alt="Quadro original do estacionamento" hidden />
+            <canvas id="contornos-quadro" class="sobre-video" aria-hidden="true" hidden></canvas>
+          </div>
+        </section>
 
-      <section id="painel-revisao" class="painel" aria-labelledby="titulo-vagas" hidden>
-        <div class="painel-cabecalho">
-          <h2 id="titulo-vagas">Vagas no quadro</h2>
-          <span id="progresso-revisao" class="metadado" role="status"></span>
-        </div>
-        <ul id="vagas-revisao" class="vagas-revisao"></ul>
-        <div class="painel-rodape acoes-revisao">
-          <button id="salvar-rotulos" type="button" disabled>Salvar CSV</button>
-          <button id="avaliar-revisao" class="primario" type="button" disabled>Avaliar</button>
-          <p id="status-rotulos" class="ajuda" role="status"></p>
-        </div>
-      </section>
+        <section id="painel-revisao" class="painel" aria-labelledby="titulo-vagas" hidden>
+          <div class="painel-cabecalho">
+            <h2 id="titulo-vagas">Vagas no quadro</h2>
+            <span id="progresso-revisao" class="metadado" role="status"></span>
+          </div>
+          <ul id="vagas-revisao" class="vagas-revisao"></ul>
+          <div class="painel-rodape acoes-revisao">
+            <button id="salvar-rotulos" type="button" disabled>Salvar CSV</button>
+            <button id="avaliar-revisao" class="primario" type="button" disabled>Avaliar</button>
+            <p id="status-rotulos" class="ajuda" role="status"></p>
+          </div>
+        </section>
+      </div>
       <section id="painel-metricas" class="painel resultado-revisao" aria-labelledby="titulo-metricas" hidden>
         <header class="painel-cabecalho">
           <div class="arquivo">
