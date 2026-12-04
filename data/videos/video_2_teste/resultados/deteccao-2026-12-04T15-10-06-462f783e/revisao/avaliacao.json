@@ -1,0 +1,297 @@
+{
+  "pasta": "video_2_teste",
+  "video": "video_2.mp4",
+  "pares_avaliados": 204,
+  "instantes_avaliados": 17,
+  "vagas_avaliadas": 12,
+  "previsoes_disponiveis": 396,
+  "rotulos_por_estado": {
+    "livres": 99,
+    "ocupadas": 105
+  },
+  "sem_filtro": {
+    "matriz_confusao": {
+      "vp": 103,
+      "fp": 19,
+      "fn": 2,
+      "vn": 80
+    },
+    "f1": 0.9074889867841409,
+    "recall": 0.9809523809523809,
+    "precisao": 0.8442622950819673,
+    "acuracia": 0.8970588235294118,
+    "total_acertos": 183,
+    "total_erros": 21,
+    "erros": [
+      {
+        "instante_s": 2,
+        "vaga": "A1",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A2",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A2",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 8,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 8,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 10,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 30,
+        "vaga": "A7",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A10",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      }
+    ]
+  },
+  "com_filtro": {
+    "matriz_confusao": {
+      "vp": 104,
+      "fp": 20,
+      "fn": 1,
+      "vn": 79
+    },
+    "f1": 0.9082969432314411,
+    "recall": 0.9904761904761905,
+    "precisao": 0.8387096774193549,
+    "acuracia": 0.8970588235294118,
+    "total_acertos": 183,
+    "total_erros": 21,
+    "erros": [
+      {
+        "instante_s": 2,
+        "vaga": "A1",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A2",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 2,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A1",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 4,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A2",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 6,
+        "vaga": "A5",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 8,
+        "vaga": "A3",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 8,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 28,
+        "vaga": "A10",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A10",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A4",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A6",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 32,
+        "vaga": "A7",
+        "rotulo": 0,
+        "previsao": 1
+      }
+    ]
+  },
+  "versao_rotulos": "bd875a5a0d35c20fd5f331b9a7edc788a074d0c0657de76e7b0de6ebe8cc6edc"
+}
