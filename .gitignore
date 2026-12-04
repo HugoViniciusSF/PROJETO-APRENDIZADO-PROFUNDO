@@ -38,6 +38,7 @@ datasets/
 *.h5
 *.pkl
 !/data/yolo26n.pt
+!/data/yolo26n-obb.pt
 
 # Logs de experimentos e tracking
 mlruns/

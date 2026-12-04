@@ -3,20 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111316" />
     <title>Revisão de ocupação</title>
   </head>
   <body>
     <header class="topo">
       <div class="topo-conteudo">
-        <div class="marca">
+        <a class="marca" href="./index.html">
           <span class="icone-marca" aria-hidden="true">P</span>
-          <h1>Revisão de ocupação</h1>
-        </div>
-        <a class="link-editor" href="./index.html">Voltar ao editor</a>
+          <span>Estacionamento</span>
+        </a>
+        <nav class="abas" aria-label="Modo do editor">
+          <a class="link-editor" href="./index.html">Demarcar vagas</a>
+          <a class="link-editor" href="./index.html?modo=detectar">Detectar em vídeos salvos</a>
+          <a class="link-editor" href="./revisao.html" aria-current="page">Revisar detecções</a>
+        </nav>
       </div>
     </header>
 
     <main class="editor revisao">
+      <div class="cabecalho-pagina"><h1>Revisão de ocupação</h1></div>
       <form id="abrir-revisao" class="painel form-vaga escolher-revisao">
         <label for="execucao-revisao">Detecção salva</label>
         <div class="acoes-topo">
@@ -26,21 +33,25 @@
         <p id="status-revisao" class="ajuda" role="status"></p>
       </form>
 
-      <section id="painel-quadro" class="painel" aria-labelledby="titulo-quadro" hidden>
+      <section id="painel-quadro" class="painel" aria-labelledby="titulo-quadro">
         <div class="painel-cabecalho">
           <h2 id="titulo-quadro">Quadro original</h2>
           <span id="indice-quadro" class="metadado"></span>
         </div>
+        <div id="navegacao-quadros" class="barra-painel controle-quadro" hidden>
+          <div class="seletor-instante">
+            <label for="instante-quadro">Instante</label>
+            <select id="instante-quadro"></select>
+          </div>
+          <div class="acoes-vaga">
+            <button id="anterior-quadro" type="button">Anterior</button>
+            <button id="proximo-quadro" type="button">Próximo</button>
+          </div>
+        </div>
         <div class="palco quadro-revisao">
-          <p id="estado-quadro" class="vazio" role="status">Carregando quadro</p>
+          <p id="estado-quadro" class="vazio" role="status">Abra uma detecção para ver os quadros.</p>
           <img id="imagem-quadro" alt="Quadro original do estacionamento" hidden />
           <canvas id="contornos-quadro" class="sobre-video" aria-hidden="true" hidden></canvas>
-        </div>
-        <div class="painel-rodape controle-quadro">
-          <button id="anterior-quadro" type="button">Anterior</button>
-          <label for="instante-quadro">Instante</label>
-          <select id="instante-quadro"></select>
-          <button id="proximo-quadro" type="button">Próximo</button>
         </div>
       </section>
 
@@ -55,10 +66,16 @@
           <button id="avaliar-revisao" class="primario" type="button" disabled>Avaliar</button>
           <p id="status-rotulos" class="ajuda" role="status"></p>
         </div>
-        <section id="painel-metricas" class="resultado-revisao" aria-labelledby="titulo-metricas" hidden>
-          <h3 id="titulo-metricas">Resultado da avaliação</h3>
-          <p id="cobertura-revisao" class="ajuda resumo-revisao"></p>
-          <p id="distribuicao-revisao" class="ajuda" hidden></p>
+      </section>
+      <section id="painel-metricas" class="painel resultado-revisao" aria-labelledby="titulo-metricas" hidden>
+        <header class="painel-cabecalho">
+          <div class="arquivo">
+            <h2 id="titulo-metricas">Resultado da avaliação</h2>
+            <p id="cobertura-revisao" class="ajuda"></p>
+            <p id="distribuicao-revisao" class="ajuda" hidden></p>
+          </div>
+        </header>
+        <div class="grade-resultado">
           <table aria-label="Métricas da avaliação">
             <thead>
               <tr>
@@ -70,19 +87,19 @@
             <tbody id="metricas-revisao"></tbody>
           </table>
           <section class="legenda-revisao" aria-labelledby="titulo-legenda">
-            <h4 id="titulo-legenda">Como ler o resultado</h4>
+            <h3 id="titulo-legenda">Como ler o resultado</h3>
             <dl class="ajuda">
               <dt>No quadro</dt>
               <dd>Previsão baseada apenas na imagem do instante avaliado.</dd>
               <dt>Estado confirmado</dt>
-              <dd>Estado exibido no mesmo instante, considerando os quadros anteriores. Uma mudança precisa aparecer em três amostras seguidas.</dd>
+              <dd>Estado exibido no mesmo instante, considerando os quadros anteriores.<span id="regra-confirmacao"></span></dd>
               <dt>F1 e recall</dt>
               <dd>O F1 combina precisão e recall. O recall indica a porcentagem de vagas ocupadas que o sistema identificou.</dd>
               <dt>Precisão e acurácia</dt>
               <dd>A precisão indica o percentual de acertos entre as previsões de ocupada. A acurácia mede o percentual de acertos entre todas as previsões avaliadas.</dd>
             </dl>
           </section>
-        </section>
+        </div>
       </section>
     </main>
     <script type="module" src="./src/revisao.ts"></script>

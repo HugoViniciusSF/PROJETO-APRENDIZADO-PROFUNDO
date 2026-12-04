@@ -2,7 +2,6 @@ import csv
 import json
 import math
 import sys
-from collections import Counter
 from pathlib import Path
 
 
@@ -56,7 +55,6 @@ def medir(pares, posicao):
         "acuracia": acertos / len(pares) if pares else None,
         "total_acertos": acertos,
         "total_erros": len(erros),
-        "erros_por_vaga": dict(Counter(erro["vaga"] for erro in erros)),
         "erros": erros,
     }
 
@@ -66,6 +64,8 @@ def avaliar(dados, rotulos):
     for amostra in dados["amostras"]:
         instante = instante_em_ms(amostra["instante_s"])
         for vaga, estado in amostra["vagas"].items():
+            if (instante, vaga) in previsoes:
+                raise ValueError(f"A execução repete a previsão da vaga {vaga} em {instante / 1000:g} s.")
             observado = amostra["observadas"][vaga]
             if not isinstance(observado, bool) or not isinstance(estado, bool):
                 raise ValueError("A execução salva tem estados de ocupação inválidos.")

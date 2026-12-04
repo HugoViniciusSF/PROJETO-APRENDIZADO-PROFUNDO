@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import math
+from bisect import bisect_left
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,7 +10,8 @@ from tempfile import TemporaryDirectory
 import cv2
 import numpy as np
 
-intervalo_amostras = 2
+from alinhamento import Alinhador, ler_referencia, projetar_vagas
+from configuracao import carregar_constantes, ler_grupo, ler_numero
 
 
 def carregar_vagas(caminho):
@@ -36,37 +38,82 @@ def preparar_vagas(dados):
     return vagas
 
 
-def detectar_yolo(modelo, classe_carro, confianca, tamanho, quadro):
+def detectar_yolo(modelo, classes, parametros, quadro):
+    orientadas = modelo.task == "obb"
     resultado = modelo.predict(
-        quadro, imgsz=tamanho, conf=confianca, classes=[classe_carro], device="cpu", verbose=False
+        quadro, imgsz=parametros["tamanho_entrada"], conf=parametros["confianca_minima"],
+        classes=classes, device=parametros["dispositivo"], verbose=False, max_det=parametros["max_deteccoes"],
     )[0]
-    return resultado.boxes.xyxy.cpu().tolist()
+    caixas = resultado.obb if orientadas else resultado.boxes
+    return caixas.xyxy.cpu().tolist()
 
 
-def carregar_detector(confianca, tamanho):
-    from ultralytics import YOLO
+def carregar_detector(confianca=None, tamanho=None, enquadramento="inclinado"):
+    from ultralytics import YOLO, __version__
+
+    if enquadramento not in ("aereo", "inclinado"):
+        raise ValueError("Escolha a vista inclinada ou aérea.")
+    constantes = carregar_constantes()
+    vista = ler_grupo(ler_grupo(constantes, "vistas"), enquadramento)
+    pesos = vista.get("pesos")
+    veiculos = vista.get("classes")
+    dispositivo = constantes.get("dispositivo")
+    if not isinstance(pesos, str) or not pesos.endswith(".pt") or "/" in pesos or "\\" in pesos:
+        raise ValueError(f"Informe o nome do arquivo de pesos da vista {enquadramento} em constants.js.")
+    if not isinstance(veiculos, list) or not veiculos or any(not isinstance(classe, str) or not classe.strip() for classe in veiculos):
+        raise ValueError(f"Informe as classes de veículos da vista {enquadramento} em constants.js.")
+    veiculos = set(veiculos)
+    if not isinstance(dispositivo, str) or not dispositivo.strip():
+        raise ValueError("Informe o dispositivo em constants.js.")
+    confianca = ler_numero(vista, "confianca_minima", maximo=1) if confianca is None else confianca
+    tamanho = ler_numero(constantes, "tamanho_entrada", 1, inteiro=True) if tamanho is None else tamanho
+    max_deteccoes = ler_numero(vista, "max_deteccoes", 1, inteiro=True)
 
     dados = Path(__file__).resolve().parents[1] / "data"
-    modelo = YOLO(str(dados / "yolo26n.pt"))
-    classe_carro = next(indice for indice, classe in modelo.names.items() if classe == "car")
-    return partial(detectar_yolo, modelo, classe_carro, confianca, tamanho)
+    caminho = dados / pesos
+    if not caminho.is_file():
+        raise ValueError(f"Coloque os pesos em data/{pesos} para usar esta vista.")
+    modelo = YOLO(str(caminho))
+    classes = [indice for indice, classe in modelo.names.items() if classe in veiculos]
+    if len(classes) != len(veiculos):
+        raise ValueError(f"Os pesos de data/{pesos} não têm as classes de veículos esperadas.")
+    parametros = {
+        "pesos": pesos,
+        "classes": sorted(veiculos),
+        "confianca_minima": confianca,
+        "tamanho_entrada": tamanho,
+        "max_deteccoes": max_deteccoes,
+        "amostras_para_confirmar": ler_numero(constantes, "amostras_para_confirmar", 1, inteiro=True),
+        "dispositivo": dispositivo,
+        "ultralytics": __version__,
+        "opencv": cv2.__version__,
+    }
+    return partial(detectar_yolo, modelo, classes, parametros), parametros
 
 
 def classificar_vagas(vagas, caixas):
-    centros = [((x1 + x2) / 2, (y1 + y2) / 2) for x1, y1, x2, y2 in caixas]
-    return {
-        nome: any(cv2.pointPolygonTest(poligono, centro, False) > 0 for centro in centros)
-        for nome, poligono in vagas.items()
-    }
+    centros = sorted(((x1 + x2) / 2, (y1 + y2) / 2) for x1, y1, x2, y2 in caixas)
+    abscissas = [x for x, _ in centros]
+    ocupacao = {}
+    for nome, poligono in vagas.items():
+        x, y, largura, altura = cv2.boundingRect(poligono)
+        inicio = bisect_left(abscissas, x)
+        fim = bisect_left(abscissas, x + largura, lo=inicio)
+        ocupacao[nome] = any(
+            y <= centro[1] < y + altura and cv2.pointPolygonTest(poligono, centro, False) > 0
+            for centro in centros[inicio:fim]
+        )
+    return ocupacao
 
 
 def confirmar_mudancas(estados, observacoes, consecutivos):
+    amostras_para_confirmar = ler_numero(carregar_constantes(), "amostras_para_confirmar", 1, inteiro=True)
     for nome, ocupado in observacoes.items():
         if ocupado == estados[nome]:
             consecutivos[nome] = 0
         else:
             consecutivos[nome] += 1
-            if consecutivos[nome] >= 3:
+            if consecutivos[nome] >= amostras_para_confirmar:
                 estados[nome] = ocupado
                 consecutivos[nome] = 0
 
@@ -88,17 +135,28 @@ def validar_vagas_no_quadro(vagas, quadro):
             raise ValueError(f"O polígono da vaga {nome} está fora do quadro.")
 
 
-def desenhar_ocupacao(quadro, contornos, estados):
+def desenhar_ocupacao(quadro, contornos, estados, espessura=2):
     for nome, contorno in contornos.items():
-        cor = (0, 0, 255) if estados[nome] else (0, 255, 0)
-        cv2.polylines(quadro, [contorno], True, cor, 2)
-        posicao = tuple(int(coordenada) for coordenada in contorno[0])
-        cv2.putText(quadro, nome, posicao, cv2.FONT_HERSHEY_SIMPLEX, 0.45, cor, 1)
+        cor = (116, 116, 255) if estados[nome] else (192, 227, 101)
+        cv2.polylines(quadro, [contorno], True, cor, espessura, cv2.LINE_AA)
 
     ocupadas = sum(estados.values())
-    texto = f"Livres: {len(estados) - ocupadas}   Ocupadas: {ocupadas}"
-    cv2.putText(quadro, texto, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4)
-    cv2.putText(quadro, texto, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 1)
+    altura, largura = quadro.shape[:2]
+    margem = max(1, round(min(largura, 2 * altura) / 110))
+    escala = margem / 12
+    fonte = cv2.FONT_HERSHEY_SIMPLEX
+    traco = max(1, round(escala * 2))
+    texto_livres = f"Livres {len(estados) - ocupadas}"
+    texto_ocupadas = f"Ocupadas {ocupadas}"
+    (largura_livres, altura_texto), base = cv2.getTextSize(texto_livres, fonte, escala, traco)
+    (largura_ocupadas, _), _ = cv2.getTextSize(texto_ocupadas, fonte, escala, traco)
+    x = largura - largura_livres - largura_ocupadas - 5 * margem
+    y = 2 * margem + altura_texto
+    cv2.rectangle(quadro, (x, margem), (largura - margem, y + base + margem), (33, 37, 23), -1)
+    divisoria = x + largura_livres + 2 * margem
+    cv2.line(quadro, (divisoria, 2 * margem), (divisoria, y + base), (108, 113, 110), traco)
+    cv2.putText(quadro, texto_livres, (x + margem, y), fonte, escala, (202, 235, 121), traco, cv2.LINE_AA)
+    cv2.putText(quadro, texto_ocupadas, (divisoria + margem, y), fonte, escala, (150, 150, 255), traco, cv2.LINE_AA)
 
 
 def desenhar_caixas(quadro, caixas, espessura=2):
@@ -114,7 +172,26 @@ def salvar_quadro(caminho, quadro, caixas, contornos, estados):
         raise OSError("Não foi possível salvar o quadro de conferência.")
 
 
-def processar_video(video, saida, vagas, detectar):
+def contornos_inteiros(vagas):
+    return {nome: np.rint(poligono).astype(np.int32) for nome, poligono in vagas.items()}
+
+
+def abrir_gravador(saida, fps, tamanho):
+    codecs = []
+    # o codificador nativo descarta a parte fracionária do fps
+    if fps == round(fps) and cv2.videoio_registry.hasBackend(cv2.CAP_AVFOUNDATION):
+        codecs.append((cv2.CAP_AVFOUNDATION, "avc1"))
+    codecs.extend([(cv2.CAP_FFMPEG, "avc1"), (cv2.CAP_ANY, "mp4v")])
+    for backend, codec in codecs:
+        gravador = cv2.VideoWriter(str(saida), backend, cv2.VideoWriter_fourcc(*codec), fps, tamanho)
+        if gravador.isOpened():
+            return gravador
+        gravador.release()
+    raise ValueError("Não foi possível criar o MP4 anotado.")
+
+
+def processar_video(video, saida, vagas, detectar, enquadramento="inclinado", referencia_s=0):
+    intervalo_amostras = ler_numero(carregar_constantes(), "intervalo_amostras_s")
     captura = cv2.VideoCapture(str(video))
     gravador = None
     try:
@@ -124,12 +201,16 @@ def processar_video(video, saida, vagas, detectar):
             raise ValueError("Não foi possível ler o vídeo ou sua taxa de quadros.")
 
         altura, largura = quadro.shape[:2]
-        validar_vagas_no_quadro(vagas, quadro)
+        alinhador = None
+        if enquadramento == "aereo":
+            referencia, _ = ler_referencia(captura, fps, referencia_s)
+            validar_vagas_no_quadro(vagas, referencia)
+            alinhador = Alinhador(referencia)
+        else:
+            validar_vagas_no_quadro(vagas, quadro)
 
-        contornos = {nome: np.rint(poligono).astype(np.int32) for nome, poligono in vagas.items()}
-        gravador = cv2.VideoWriter(str(saida), cv2.VideoWriter_fourcc(*"mp4v"), fps, (largura, altura))
-        if not gravador.isOpened():
-            raise ValueError("Não foi possível criar o vídeo de saída.")
+        contornos = contornos_inteiros(vagas)
+        gravador = abrir_gravador(saida, fps, (largura, altura))
 
         with saida.with_suffix(".csv").open("w", encoding="utf-8", newline="") as arquivo:
             registro = csv.writer(arquivo)
@@ -138,19 +219,25 @@ def processar_video(video, saida, vagas, detectar):
             consecutivos = dict.fromkeys(vagas, 0)
             amostra = 0
             numero_quadro = 0
+            passo = max(1, intervalo_amostras * fps)
             while leu:
-                if numero_quadro >= round(amostra * intervalo_amostras * fps):
+                instante = numero_quadro / fps
+                vagas_no_quadro = vagas
+                if alinhador:
+                    vagas_no_quadro = projetar_vagas(vagas, alinhador.matriz(quadro, instante))
+                    contornos = contornos_inteiros(vagas_no_quadro)
+                if numero_quadro >= round(amostra * passo):
                     caixas, observacoes, estados = analisar_amostra(
-                        quadro, vagas, detectar, estados, consecutivos
+                        quadro, vagas_no_quadro, detectar, estados, consecutivos
                     )
                     if amostra == 0:
                         foto = saida.with_name(f"{saida.stem}_quadro.jpg")
                         salvar_quadro(foto, quadro, caixas, contornos, estados)
-                    instante = round(numero_quadro / fps, 3)
                     for nome, ocupado in observacoes.items():
-                        registro.writerow([instante, nome, int(ocupado), int(estados[nome])])
+                        registro.writerow([round(instante, 3), nome, int(ocupado), int(estados[nome])])
                     amostra += 1
 
+                desenhar_caixas(quadro, caixas)
                 desenhar_ocupacao(quadro, contornos, estados)
                 gravador.write(quadro)
                 numero_quadro += 1
@@ -166,15 +253,18 @@ def main():
     parser.add_argument("video", type=Path, help="arquivo de vídeo local")
     parser.add_argument("vagas", type=Path, help="arquivo JSON com os polígonos das vagas")
     parser.add_argument("saida", type=Path, help="caminho de um novo vídeo MP4 anotado")
-    parser.add_argument("--confianca", type=float, default=0.50, help="confiança mínima da detecção")
-    parser.add_argument("--tamanho", type=int, default=640, help="tamanho de entrada do YOLO26n")
+    parser.add_argument("--confianca", type=float, help="confiança mínima da detecção")
+    parser.add_argument("--tamanho", type=int, help="tamanho de entrada do YOLO26n")
+    parser.add_argument("--enquadramento", choices=("inclinado", "aereo"), default="inclinado",
+                        help="vista da câmera na gravação")
+    parser.add_argument("--referencia-s", type=float, default=0, help="instante da demarcação na vista aérea")
     argumentos = parser.parse_args()
 
     if not argumentos.video.is_file():
         parser.error("Informe um arquivo de vídeo local existente.")
-    if not 0 < argumentos.confianca <= 1:
+    if argumentos.confianca is not None and not 0 < argumentos.confianca <= 1:
         parser.error("Informe uma confiança maior que zero e menor ou igual a um.")
-    if argumentos.tamanho <= 0:
+    if argumentos.tamanho is not None and argumentos.tamanho <= 0:
         parser.error("Informe um tamanho de entrada maior que zero.")
     saida = argumentos.saida
     if saida.suffix.lower() != ".mp4":
@@ -186,10 +276,11 @@ def main():
 
     try:
         vagas = carregar_vagas(argumentos.vagas)
-        detectar = carregar_detector(argumentos.confianca, argumentos.tamanho)
+        detectar, _ = carregar_detector(argumentos.confianca, argumentos.tamanho, argumentos.enquadramento)
         with TemporaryDirectory(dir=saida.parent) as diretorio:
             temporario = Path(diretorio)
-            processar_video(argumentos.video, temporario / saida.name, vagas, detectar)
+            processar_video(argumentos.video, temporario / saida.name, vagas, detectar,
+                            argumentos.enquadramento, argumentos.referencia_s)
             for destino in arquivos:
                 destino.hardlink_to(temporario / destino.name)
     except (OSError, ValueError, TypeError, ImportError, RuntimeError, cv2.error) as erro:

@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { defineConfig } from "vite";
-import { criarBiblioteca, erroApi, lerPoligonos } from "./biblioteca.mjs";
+import { criarBiblioteca, erroApi, lerInstanteDemarcacao, lerPoligonos } from "./biblioteca.mjs";
 import { criarRevisao } from "./revisao.mjs";
 
 const executar = promisify(execFile);
@@ -80,6 +80,10 @@ function editorLocal() {
     const video = formulario.get("video");
     if (!origem && (!(video instanceof File) || !video.size)) throw erroApi(400, "Escolha um vídeo gravado.");
     const vagas = lerPoligonos(formulario.get("vagas"));
+    const enquadramento = formulario.get("enquadramento") ?? "inclinado";
+    if (enquadramento !== "inclinado" && enquadramento !== "aereo") {
+      throw erroApi(400, "Escolha a vista inclinada ou aérea.");
+    }
     const pasta = await mkdtemp(join(tmpdir(), "editor-vagas-"));
     try {
       const entrada = origem?.arquivo ?? join(pasta, "video");
@@ -89,18 +93,32 @@ function editorLocal() {
         await pipeline(Readable.fromWeb(video.stream()), createWriteStream(entrada), { signal: sinal });
       }
       await writeFile(poligonos, JSON.stringify(vagas), "utf8");
-      await executarPython("src/previa.py", [entrada, poligonos, saida],
+      const argumentos = [entrada, poligonos, saida, "--enquadramento", enquadramento];
+      if (enquadramento === "aereo") {
+        const campo = formulario.get("referencia_s");
+        const referencia = campo === null && origem
+          ? (await biblioteca.carregarVagas(origem)).referencia_s : lerInstanteDemarcacao(campo);
+        argumentos.push("--referencia-s", String(referencia));
+      }
+      const assinatura = origem ? await biblioteca.assinarVideo(origem) : null;
+      await executarPython("src/previa.py", argumentos,
         "Não foi possível processar o vídeo. Confira o ambiente Python e os pesos do YOLO26n.",
         { signal: sinal, timeout: 300000 });
       const resultado = JSON.parse(await readFile(saida, "utf8"));
       const id = origem ? randomUUID() : null;
       if (origem) {
+        await biblioteca.conferirVideo(origem, assinatura);
         ultimaExecucao = {
           id,
           pasta: origem.pasta,
           video: origem.video,
+          video_sha256: assinatura,
+          enquadramento,
           demarcacao: vagas,
+          intervalo_amostras_s: resultado.intervalo_amostras_s,
+          parametros: resultado.parametros,
           amostras: resultado.amostras,
+          alinhamento: resultado.alinhamento,
         };
       }
       return { ...resultado, id };
@@ -131,7 +149,7 @@ function editorLocal() {
           if (["GET", "HEAD"].includes(metodo) && ["/videos/arquivo", "/videos/vagas"].includes(pathname)) {
             const origem = await biblioteca.localizarVideo(searchParams.get("pasta"), searchParams.get("video"));
             if (pathname === "/videos/arquivo") return await biblioteca.servirVideo(req, res, origem);
-            return responder(200, { vagas: await biblioteca.carregarVagas(origem) });
+            return responder(200, await biblioteca.carregarVagas(origem));
           }
           if (metodo === "POST" && pathname === "/videos/vagas") {
             return responder(200, await biblioteca.salvarVagas(await lerFormulario(req)));

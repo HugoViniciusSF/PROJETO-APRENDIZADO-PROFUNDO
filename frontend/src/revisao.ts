@@ -1,11 +1,11 @@
-import { api } from "./biblioteca.js";
+import { alinharDesenho, api, type MatrizAfim } from "./biblioteca.js";
 import { styles } from "./styles.js";
 import "./revisao.css";
 
 type Ponto = [number, number];
 type Execucao = { pasta: string; execucao: string; video: string; instantes: number };
 type Rotulo = [indice: number, vaga: string, ocupada: boolean];
-type Amostra = { instante_s: number; vagas: Record<string, boolean>; observadas: Record<string, boolean> };
+type Amostra = { instante_s: number; vagas: Record<string, boolean>; observadas: Record<string, boolean>; matriz?: MatrizAfim };
 type Medidas = {
   f1: number | null;
   recall: number | null;
@@ -25,6 +25,7 @@ type Avaliacao = {
 type Revisao = {
   demarcacao: Record<string, Ponto[]>;
   amostras: Amostra[];
+  amostras_para_confirmar: number | null;
   rotulos: Rotulo[];
   versao: string | null;
   avaliacao: Avaliacao | null;
@@ -69,6 +70,7 @@ let quadroPronto = false;
 let alterado = false;
 let ocupado = false;
 const rotulos = new Map<string, Rotulo>();
+const marcadasPorInstante = new Map<number, number>();
 
 function avisar(lugar: HTMLElement, texto: string, erro = false) {
   lugar.textContent = texto;
@@ -79,10 +81,22 @@ function chave(numero: number, vaga: string) {
   return JSON.stringify([numero, vaga]);
 }
 
+function registrarRotulo(rotulo: Rotulo) {
+  const [numero, vaga] = rotulo;
+  const id = chave(numero, vaga);
+  if (!rotulos.has(id)) marcadasPorInstante.set(numero, (marcadasPorInstante.get(numero) ?? 0) + 1);
+  rotulos.set(id, rotulo);
+}
+
 function descreverInstante(amostra: Amostra, numero: number) {
-  const vagas = Object.keys(amostra.vagas);
-  const revisadas = vagas.filter(vaga => rotulos.has(chave(numero, vaga))).length;
-  return `${numeros.format(amostra.instante_s)} s · ${revisadas}/${vagas.length} revisadas`;
+  const revisadas = marcadasPorInstante.get(numero) ?? 0;
+  return `${numeros.format(amostra.instante_s)} s · ${revisadas}/${Object.keys(amostra.vagas).length} revisadas`;
+}
+
+function atualizarProgresso() {
+  salvar.disabled = ocupado || !alterado || !rotulos.size;
+  avaliar.disabled = ocupado || alterado || !dados?.versao || rotulos.size !== total;
+  elemento("progresso-revisao").textContent = `${rotulos.size} de ${total} revisados`;
 }
 
 function atualizarControles() {
@@ -91,15 +105,16 @@ function atualizarControles() {
   anterior.disabled = ocupado || indice === 0;
   proximo.disabled = ocupado || !dados || indice >= dados.amostras.length - 1;
   instantes.disabled = ocupado || !dados;
-  salvar.disabled = ocupado || !alterado || !rotulos.size;
-  avaliar.disabled = ocupado || alterado || !dados?.versao || rotulos.size !== total;
   for (const botao of lista.querySelectorAll("button")) botao.disabled = ocupado || !quadroPronto;
-  elemento("progresso-revisao").textContent = `${rotulos.size} de ${total} revisados`;
+  atualizarProgresso();
 }
 
 function desenharVagas() {
   if (!dados || !quadroPronto) return;
   desenho.clearRect(0, 0, canvas.width, canvas.height);
+  desenho.save();
+  const matriz = dados.amostras[indice].matriz;
+  if (matriz) alinharDesenho(desenho, matriz);
   const escala = canvas.width / Math.max(imagem.clientWidth, 1);
   const vagas = Object.entries(dados.demarcacao);
   for (const [vaga, pontos] of vagas) {
@@ -120,6 +135,7 @@ function desenharVagas() {
     desenho.strokeText(vaga, x + 3 * escala, Math.max(12 * escala, y - 4 * escala));
     desenho.fillText(vaga, x + 3 * escala, Math.max(12 * escala, y - 4 * escala));
   }
+  desenho.restore();
 }
 
 function mostrarVagas(amostra: Amostra) {
@@ -137,19 +153,20 @@ function mostrarVagas(amostra: Amostra) {
     const botoes = [false, true].map(ocupada => {
       const botao = document.createElement("button");
       botao.type = "button";
+      botao.className = ocupada ? "estado-ocupada" : "estado-livre";
       botao.textContent = ocupada ? "Ocupada" : "Livre";
       botao.setAttribute("aria-label", `Marcar ${vaga} como ${botao.textContent}`);
       botao.addEventListener("click", () => {
         if (ocupado || !quadroPronto) return;
         const id = chave(numero, vaga);
         if (rotulos.get(id)?.[2] === ocupada) return;
-        rotulos.set(id, [numero, vaga, ocupada]);
+        registrarRotulo([numero, vaga, ocupada]);
         alterado = true;
         painelMetricas.hidden = true;
         avisar(statusRotulos, "Há rótulos para salvar.");
         instantes.options[numero].textContent = descreverInstante(amostra, numero);
         atualizarLinha();
-        atualizarControles();
+        atualizarProgresso();
       });
       return botao;
     });
@@ -288,17 +305,23 @@ async function abrirExecucao(execucao: Execucao, quadro?: number) {
   try {
     const parametros = new URLSearchParams({ pasta: execucao.pasta, execucao: execucao.execucao });
     dados = await api<Revisao>(`/api/revisao/execucao?${parametros}`);
+    const confirmacao = dados.amostras_para_confirmar;
+    let regra = " Uma mudança precisa se repetir na sequência de amostras da execução.";
+    if (confirmacao === 1) regra = " Uma mudança aparece na primeira observação.";
+    else if (confirmacao) regra = ` Uma mudança precisa aparecer em ${numeros.format(confirmacao)} amostras seguidas.`;
+    elemento("regra-confirmacao").textContent = regra;
     selecionada = execucao;
     rotulos.clear();
-    for (const rotulo of dados.rotulos) rotulos.set(chave(rotulo[0], rotulo[1]), rotulo);
+    marcadasPorInstante.clear();
+    for (const rotulo of dados.rotulos) registrarRotulo(rotulo);
     total = dados.amostras.reduce((soma, amostra) => soma + Object.keys(amostra.vagas).length, 0);
     alterado = false;
     instantes.replaceChildren(...dados.amostras.map((amostra, i) => new Option(descreverInstante(amostra, i), String(i))));
-    elemento("painel-quadro").hidden = false;
+    elemento("navegacao-quadros").hidden = false;
     elemento("painel-revisao").hidden = false;
     const quantidade = rotulos.size === 1 ? "1 marcação recuperada" : `${rotulos.size} marcações recuperadas`;
     avisar(statusRotulos, dados.versao ? `${quantidade} do CSV salvo.` : "");
-    avisar(statusRevisao, `Revisando ${descreverExecucao(execucao)}.`);
+    avisar(statusRevisao, "");
     mostrarAvaliacao(dados.avaliacao);
     const ultimoRevisado = dados.rotulos.reduce((ultimo, [numero]) => Math.max(ultimo, numero), 0);
     await mostrarQuadro(quadro !== undefined && dados.amostras[quadro] ? quadro : ultimoRevisado);

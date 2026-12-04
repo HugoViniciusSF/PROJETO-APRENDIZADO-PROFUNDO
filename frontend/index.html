@@ -3,67 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111316" />
     <meta name="description" content="Editor local de polígonos para vagas de estacionamento." />
     <title>Editor de vagas</title>
   </head>
   <body>
     <header class="topo">
       <div class="topo-conteudo">
-        <div class="marca">
+        <a class="marca" href="./index.html">
           <span class="icone-marca" aria-hidden="true">P</span>
-          <div>
-            <h1>Editor de vagas</h1>
-            <p>Demarque vagas em um quadro do vídeo.</p>
-          </div>
-        </div>
-        <div class="acoes-topo">
-          <button id="abrir-video" type="button">Abrir vídeo</button>
-          <button id="exportar" type="button" disabled>Exportar JSON</button>
-          <button id="iniciar" class="primario" type="button" disabled>Iniciar detecção</button>
-          <input id="arquivo-video" type="file" accept="video/*,.mp4,.webm,.mov" hidden />
-        </div>
+          <span>Estacionamento</span>
+        </a>
+        <nav class="abas" aria-label="Modo do editor">
+          <button id="aba-demarcar" type="button" aria-pressed="true">Demarcar vagas</button>
+          <button id="aba-detectar" type="button" aria-pressed="false">Detectar em vídeos salvos</button>
+          <a class="link-editor" href="./revisao.html">Revisar detecções</a>
+        </nav>
       </div>
     </header>
 
-    <nav class="abas" aria-label="Modo do editor">
-      <button id="aba-demarcar" type="button" aria-pressed="true">Demarcar vagas</button>
-      <button id="aba-detectar" type="button" aria-pressed="false">Detectar em vídeos salvos</button>
-      <a class="link-editor" href="./revisao.html">Revisar detecções</a>
-    </nav>
-
     <main class="editor">
+      <div class="cabecalho-pagina">
+        <h1 id="titulo-editor">Editor de vagas</h1>
+        <div class="acoes-topo">
+          <button id="editar-demarcacao" type="button">Editar demarcação salva</button>
+          <button id="abrir-video" class="primario" type="button">Abrir vídeo</button>
+          <button id="exportar" type="button" disabled hidden>Exportar JSON</button>
+          <input id="arquivo-video" type="file" accept="video/*,.mp4,.webm,.mov" hidden />
+        </div>
+      </div>
+
       <section class="painel visualizacao" aria-labelledby="titulo-video">
         <div class="painel-cabecalho">
-          <h2 id="titulo-video">Quadro de referência</h2>
+          <div class="arquivo">
+            <h2 id="titulo-video">Quadro de referência</h2>
+            <div class="dados-arquivo" id="dados-arquivo" hidden>
+              <strong id="nome-video"></strong>
+              <span id="resolucao" class="metadado"></span>
+            </div>
+          </div>
           <span id="tempo" class="metadado" hidden></span>
+        </div>
+        <div id="controles-video" class="barra-painel controles-video" hidden>
+          <button id="fixar-quadro" type="button" disabled>Fixar quadro</button>
+          <button id="trocar-quadro" type="button" hidden>Trocar quadro</button>
+          <div class="controles-deteccao" id="controles-deteccao" hidden>
+            <label id="campo-enquadramento" class="campo-enquadramento" for="enquadramento">
+              Enquadramento
+              <select id="enquadramento" disabled>
+                <option value="inclinado">Vista inclinada</option>
+                <option value="aereo">Vista aérea</option>
+              </select>
+            </label>
+            <button id="iniciar" class="primario" type="button" disabled>Iniciar detecção</button>
+          </div>
         </div>
         <div class="palco">
           <div id="vazio" class="vazio">
             <span class="icone-quadro" aria-hidden="true"></span>
             <strong id="titulo-vazio">Nenhum vídeo aberto</strong>
-            <p id="texto-vazio">Abra um vídeo gravado para escolher o quadro.</p>
+            <p id="texto-vazio"></p>
           </div>
           <video id="video" controls playsinline muted preload="auto" aria-label="Vídeo do estacionamento" hidden></video>
           <canvas id="quadro" aria-label="Quadro para demarcar as vagas" hidden></canvas>
-        </div>
-        <div class="painel-rodape">
-          <div class="arquivo">
-            <strong id="nome-video">Vídeo local</strong>
-            <span id="resolucao" class="metadado">MP4, WebM ou outro formato aceito pelo navegador</span>
+          <div id="resumo-ocupacao" class="resumo-ocupacao" role="group" aria-label="Vagas demarcadas por estado" hidden>
+            <span>Livres <strong id="total-livres"></strong></span>
+            <span>Ocupadas <strong id="total-ocupadas"></strong></span>
           </div>
-          <button id="fixar-quadro" type="button" disabled>Fixar quadro</button>
-          <button id="trocar-quadro" type="button" hidden>Trocar quadro</button>
         </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
 
       <section id="painel-vagas" class="painel vagas" aria-labelledby="titulo-vagas">
         <div class="painel-cabecalho">
           <h2 id="titulo-vagas">Vagas</h2>
-          <button id="importar" class="discreto" type="button" disabled>Importar JSON</button>
+          <button id="importar" class="discreto" type="button" disabled hidden>Importar JSON</button>
           <input id="arquivo-json" type="file" accept=".json,application/json" hidden />
         </div>
-        <form id="form-vaga" class="form-vaga">
-          <label for="nome-vaga">Nome da vaga</label>
+        <form id="form-vaga" class="form-vaga" hidden>
+          <div class="acoes-vaga">
+            <button id="demarcar-fileira" type="button" disabled>Demarcar fileira</button>
+            <button id="ajustar-vagas" type="button" hidden>Ajustar vagas</button>
+          </div>
+          <button id="cancelar-fileira" class="discreto" type="button" hidden>Cancelar fileira</button>
+          <label id="rotulo-nome-vaga" for="nome-vaga">Nome da vaga</label>
           <input id="nome-vaga" type="text" maxlength="48" value="A1" autocomplete="off" disabled />
           <p class="ajuda" id="ajuda-pontos">Fixe um quadro para começar a demarcar.</p>
           <div class="acoes-vaga">
@@ -74,7 +98,7 @@
         </form>
         <div class="vagas-salvas">
           <h3 id="contagem">0 vagas demarcadas</h3>
-          <p id="lista-vazia" class="ajuda">As vagas adicionadas aparecem aqui.</p>
+          <p id="lista-vazia" class="ajuda">Fixe um quadro para começar a demarcação.</p>
           <ul id="lista-vagas" aria-labelledby="contagem"></ul>
         </div>
       </section>
@@ -92,8 +116,26 @@
         </div>
       </section>
 
-      <p id="status" class="status" role="status" aria-live="polite"></p>
     </main>
+
+    <dialog id="modal-demarcacoes" aria-labelledby="titulo-demarcacoes">
+      <form id="form-demarcacoes">
+        <div class="cabecalho-modal">
+          <h2 id="titulo-demarcacoes">Editar demarcação salva</h2>
+        </div>
+        <div class="corpo-modal">
+          <div class="opcao-salvar">
+            <label for="demarcacao-salva">Pasta e vídeo</label>
+            <select id="demarcacao-salva" disabled></select>
+          </div>
+          <p id="info-demarcacoes" class="ajuda" role="status" hidden></p>
+        </div>
+        <div class="acoes-modal">
+          <button id="cancelar-demarcacoes" type="button">Cancelar</button>
+          <button id="abrir-demarcacao" class="primario" type="submit" disabled>Abrir demarcação</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="modal-salvar" aria-labelledby="titulo-modal">
       <form id="form-salvar">

@@ -102,14 +102,23 @@ export function criarRevisao(biblioteca, executarPython) {
     const { diretorio } = await biblioteca.localizarPasta(pasta);
     const execucao = await lerExecucao(diretorio, pasta, id);
     const origem = await biblioteca.localizarVideo(pasta, execucao.dados.video);
+    await biblioteca.conferirVideo(origem, execucao.dados.video_sha256);
     const demarcacao = lerPoligonos(JSON.stringify(execucao.dados.demarcacao));
+    const quantidadeVagas = Object.keys(demarcacao).length;
+    const { alinhamento } = execucao.dados;
     const amostras = execucao.dados.amostras.map(({ instante_s, vagas, observadas }) => {
       if (!Number.isFinite(instante_s) || instante_s < 0 || !vagas || !observadas ||
+          Object.keys(vagas).length !== quantidadeVagas || Object.keys(observadas).length !== quantidadeVagas ||
           Object.entries(vagas).some(([vaga, valor]) => !Object.hasOwn(demarcacao, vaga) ||
-            typeof valor !== "boolean" || typeof observadas[vaga] !== "boolean")) {
+            !Object.hasOwn(observadas, vaga) || typeof valor !== "boolean" || typeof observadas[vaga] !== "boolean")) {
         throw erroApi(422, "A execução salva tem estados de ocupação inválidos.");
       }
-      return { instante_s, vagas, observadas };
+      const matriz = alinhamento?.matrizes?.[Math.round(instante_s * alinhamento.fps)];
+      if (alinhamento && (!Array.isArray(matriz) || matriz.length !== 2 || matriz.some(linha =>
+        !Array.isArray(linha) || linha.length !== 3 || !linha.every(Number.isFinite)))) {
+        throw erroApi(422, "O alinhamento salvo para este quadro é inválido.");
+      }
+      return { instante_s, vagas, observadas, matriz };
     });
     return { ...execucao, origem, demarcacao, amostras };
   }
@@ -137,20 +146,29 @@ export function criarRevisao(biblioteca, executarPython) {
         if (salva.versao_rotulos === versao) avaliacao = salva;
       }
     }
+    const confirmacao = execucao.dados.parametros?.amostras_para_confirmar;
     return { video: execucao.dados.video, demarcacao: execucao.demarcacao, amostras: execucao.amostras,
+      amostras_para_confirmar: Number.isSafeInteger(confirmacao) && confirmacao > 0 ? confirmacao : null,
       rotulos, versao, avaliacao };
   }
 
   async function quadro(pasta, id, numero) {
-    const execucao = await localizar(pasta, id);
+    const { diretorio } = await biblioteca.localizarPasta(pasta);
+    const { dados } = await lerExecucao(diretorio, pasta, id);
     const indice = typeof numero === "string" && /^\d+$/.test(numero) ? Number(numero) : -1;
-    const amostra = execucao.amostras[indice];
+    const amostra = dados.amostras[indice];
     if (!amostra) throw erroApi(404, "O quadro da detecção não foi encontrado.");
+    if (!Number.isFinite(amostra.instante_s) || amostra.instante_s < 0) {
+      throw erroApi(422, "O instante da detecção é inválido.");
+    }
+    const origem = await biblioteca.localizarVideo(pasta, dados.video);
+    await biblioteca.conferirVideo(origem, dados.video_sha256);
     const temporario = await mkdtemp(join(tmpdir(), "quadro-vagas-"));
     try {
       const saida = join(temporario, "quadro.jpg");
-      await executarPython("src/revisar_ocupacao.py", ["quadro", execucao.origem.arquivo, String(amostra.instante_s), saida],
+      await executarPython("src/revisar_ocupacao.py", ["quadro", origem.arquivo, String(amostra.instante_s), saida],
         "Não foi possível carregar o quadro original.", { timeout: 30000 });
+      await biblioteca.conferirVideo(origem, dados.video_sha256);
       return await readFile(saida);
     } finally {
       await rm(temporario, { recursive: true, force: true });

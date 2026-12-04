@@ -9,6 +9,7 @@ const tiposVideo = new Map([
   [".mp4", "video/mp4"], [".m4v", "video/mp4"], [".mov", "video/quicktime"],
   [".webm", "video/webm"], [".avi", "video/x-msvideo"], [".mkv", "video/x-matroska"],
 ]);
+const limiteVagas = 1024 * 1024;
 
 export function erroApi(status, mensagem) {
   return Object.assign(new Error(mensagem), { status });
@@ -27,9 +28,10 @@ function tipoVideo(nome) {
 }
 
 export function lerPoligonos(texto) {
-  if (typeof texto !== "string" || texto.length > 65536) {
+  if (typeof texto !== "string") {
     throw erroApi(400, "Envie um JSON com as vagas demarcadas.");
   }
+  if (Buffer.byteLength(texto) > limiteVagas) throw erroApi(400, "O JSON das vagas deve ter até 1 MB.");
   let vagas;
   try {
     vagas = JSON.parse(texto);
@@ -45,6 +47,13 @@ export function lerPoligonos(texto) {
   return vagas;
 }
 
+export function lerInstanteDemarcacao(valor) {
+  if (valor === null) return 0;
+  const instante = typeof valor === "string" && valor.trim() ? Number(valor) : NaN;
+  if (!Number.isFinite(instante) || instante < 0) throw erroApi(400, "O quadro da demarcação é inválido.");
+  return instante;
+}
+
 async function hash(fluxo) {
   const soma = createHash("sha256");
   for await (const parte of fluxo) soma.update(parte);
@@ -53,6 +62,14 @@ async function hash(fluxo) {
 
 function json(dados) {
   return JSON.stringify(dados, null, 2) + "\n";
+}
+
+function assinaturaVagas(texto) {
+  return createHash("sha256").update(texto.replaceAll("\r\n", "\n")).digest("hex");
+}
+
+function metadadosVagas(video, texto, referencia_s) {
+  return { video, assinatura: assinaturaVagas(texto), referencia_s };
 }
 
 function gerarCsv(amostras) {
@@ -68,6 +85,39 @@ function gerarCsv(amostras) {
 }
 
 export function criarBiblioteca(base, exportarVideo) {
+  const pastasEmEdicao = new Set();
+  const assinaturasDeVideos = new Map();
+
+  async function versaoDoVideo(arquivo) {
+    const dados = await lstat(arquivo, { bigint: true });
+    if (!dados.isFile()) throw erroApi(409, "O vídeo original precisa ser um arquivo da pasta da gravação.");
+    return [dados.dev, dados.ino, dados.size, dados.mtimeNs, dados.ctimeNs].join(":");
+  }
+
+  async function assinarVideo({ arquivo }) {
+    const versao = await versaoDoVideo(arquivo);
+    const salva = assinaturasDeVideos.get(arquivo);
+    if (salva?.versao === versao) return salva.assinatura;
+    const assinatura = await hash(createReadStream(arquivo));
+    if (await versaoDoVideo(arquivo) !== versao) {
+      throw erroApi(409, "O vídeo foi alterado durante a leitura. Restaure o arquivo original e tente novamente.");
+    }
+    assinaturasDeVideos.set(arquivo, { versao, assinatura });
+    return assinatura;
+  }
+
+  async function conferirVideo(origem, assinatura) {
+    if (assinatura === undefined) {
+      throw erroApi(409, "Esta detecção foi salva sem a assinatura do vídeo. Rode a detecção novamente com o arquivo original.");
+    }
+    if (typeof assinatura !== "string" || !/^[a-f0-9]{64}$/.test(assinatura)) {
+      throw erroApi(422, "A assinatura do vídeo nesta detecção é inválida.");
+    }
+    if (await assinarVideo(origem) !== assinatura) {
+      throw erroApi(409, "O vídeo desta pasta mudou. Restaure o arquivo original para usar esta detecção.");
+    }
+  }
+
   async function localizarPasta(pasta) {
     const diretorio = join(base, nomePasta(pasta));
     let itens;
@@ -108,14 +158,57 @@ export function criarBiblioteca(base, exportarVideo) {
     return { pastas };
   }
 
+  async function lerDemarcacao(dados) {
+    if (!dados.vagas) return { texto: null, referencia_s: 0 };
+    const texto = await readFile(join(dados.diretorio, dados.vagas), "utf8");
+    let quadros;
+    try {
+      quadros = JSON.parse(await readFile(join(dados.diretorio, "quadro_vagas.json"), "utf8"));
+    } catch (erro) {
+      if (erro instanceof SyntaxError) throw erroApi(422, "Não foi possível ler o quadro da demarcação salvo.");
+      if (erro.code !== "ENOENT") throw erro;
+    }
+    const assinatura = assinaturaVagas(texto);
+    const metadados = [quadros?.atual, quadros?.anterior].find(quadro =>
+      quadro?.video === dados.video && quadro.assinatura === assinatura);
+    const referencia = metadados?.referencia_s;
+    return { texto, referencia_s: Number.isFinite(referencia) && referencia >= 0 ? referencia : 0 };
+  }
+
   async function carregarVagas(dados) {
-    return dados.vagas ? lerPoligonos(await readFile(join(dados.diretorio, dados.vagas), "utf8")) : {};
+    const { texto, referencia_s } = await lerDemarcacao(dados);
+    return { vagas: texto ? lerPoligonos(texto) : {}, referencia_s };
+  }
+
+  async function substituirVagas(destino, texto, referencia_s) {
+    const nome = destino.vagas ?? "vagas.json";
+    const prefixo = join(destino.diretorio, `.vagas-${randomUUID()}`);
+    const vagasTemporarias = `${prefixo}.tmp`;
+    const quadroTemporario = `${prefixo}-quadro.tmp`;
+    const { texto: anterior, referencia_s: quadroAnterior } = await lerDemarcacao(destino);
+    const quadro = {
+      atual: metadadosVagas(destino.video, texto, referencia_s ?? quadroAnterior),
+      anterior: anterior === null ? null : metadadosVagas(destino.video, anterior, quadroAnterior),
+    };
+    try {
+      await writeFile(vagasTemporarias, texto, { flag: "wx" });
+      await writeFile(quadroTemporario, json(quadro), { flag: "wx" });
+      // guarda a referência anterior até a nova demarcação entrar no lugar
+      await rename(quadroTemporario, join(destino.diretorio, "quadro_vagas.json"));
+      await rename(vagasTemporarias, join(destino.diretorio, nome));
+    } finally {
+      await Promise.all([rm(vagasTemporarias, { force: true }), rm(quadroTemporario, { force: true })]);
+    }
+    return nome;
   }
 
   async function salvarVagas(formulario) {
     const modo = formulario.get("modo");
     const pasta = nomePasta(formulario.get("pasta"));
-    const vagas = lerPoligonos(formulario.get("vagas"));
+    const textoVagas = json(lerPoligonos(formulario.get("vagas")));
+    const campoReferencia = formulario.get("referencia_s");
+    const referencia = campoReferencia === null ? null : lerInstanteDemarcacao(campoReferencia);
+    if (Buffer.byteLength(textoVagas) > limiteVagas) throw erroApi(400, "O JSON das vagas formatado deve ter até 1 MB.");
     const arquivo = formulario.get("video");
     const pastaOrigem = formulario.get("pasta_origem");
     const videoOrigem = formulario.get("video_origem");
@@ -124,22 +217,21 @@ export function criarBiblioteca(base, exportarVideo) {
     if (!origem && !arquivoLocal) throw erroApi(400, "Escolha um arquivo de vídeo válido.");
 
     if (modo === "substituir") {
-      const destino = await localizarVideo(pasta, formulario.get("video_destino"));
-      if (origem?.arquivo !== destino.arquivo) {
-        const fluxo = origem ? createReadStream(origem.arquivo) : Readable.fromWeb(arquivoLocal.stream());
-        if (await hash(fluxo) !== await hash(createReadStream(destino.arquivo))) {
-          throw erroApi(409, "O vídeo selecionado é diferente do arquivo salvo. Escolha uma pasta nova.");
-        }
-      }
-      const nome = destino.vagas ?? "vagas.json";
-      const temporario = join(destino.diretorio, `.vagas-${randomUUID()}.tmp`);
+      if (pastasEmEdicao.has(pasta)) throw erroApi(409, "A demarcação dessa pasta já está sendo salva.");
+      pastasEmEdicao.add(pasta);
       try {
-        await writeFile(temporario, json(vagas), { flag: "wx" });
-        await rename(temporario, join(destino.diretorio, nome));
+        const destino = await localizarVideo(pasta, formulario.get("video_destino"));
+        if (origem?.arquivo !== destino.arquivo) {
+          const fluxo = origem ? createReadStream(origem.arquivo) : Readable.fromWeb(arquivoLocal.stream());
+          if (await hash(fluxo) !== await hash(createReadStream(destino.arquivo))) {
+            throw erroApi(409, "O vídeo selecionado é diferente do arquivo salvo. Escolha uma pasta nova.");
+          }
+        }
+        const arquivoVagas = await substituirVagas(destino, textoVagas, referencia);
+        return { pasta, video: destino.video, arquivoVagas };
       } finally {
-        await rm(temporario, { force: true });
+        pastasEmEdicao.delete(pasta);
       }
-      return { pasta, video: destino.video, arquivoVagas: nome };
     }
 
     if (modo !== "nova") throw erroApi(400, "Escolha como salvar a demarcação.");
@@ -152,7 +244,8 @@ export function criarBiblioteca(base, exportarVideo) {
     try {
       if (origem) await copyFile(origem.arquivo, join(temporario, video));
       else await pipeline(Readable.fromWeb(arquivoLocal.stream()), createWriteStream(join(temporario, video)));
-      await writeFile(join(temporario, "vagas.json"), json(vagas));
+      await writeFile(join(temporario, "vagas.json"), textoVagas);
+      await writeFile(join(temporario, "quadro_vagas.json"), json({ atual: metadadosVagas(video, textoVagas, referencia ?? 0) }));
       try {
         await mkdir(destino);
         reservada = true;
@@ -203,6 +296,7 @@ export function criarBiblioteca(base, exportarVideo) {
 
   async function salvarResultados(execucao) {
     const dados = await localizarVideo(execucao.pasta, execucao.video);
+    await conferirVideo(dados, execucao.video_sha256);
     const resultados = join(dados.diretorio, "resultados");
     await mkdir(resultados, { recursive: true });
     if (!(await lstat(resultados)).isDirectory()) throw erroApi(409, "A pasta de resultados não é válida.");
@@ -210,11 +304,12 @@ export function criarBiblioteca(base, exportarVideo) {
     const nome = `deteccao-${instante}-${execucao.id.slice(0, 8)}`;
     const temporario = await mkdtemp(join(resultados, ".deteccao-"));
     try {
-      const { pasta, video, demarcacao, amostras } = execucao;
+      const { pasta, video, video_sha256, enquadramento, demarcacao, intervalo_amostras_s, parametros, amostras, alinhamento } = execucao;
       const manifesto = join(temporario, "deteccao.json");
-      await writeFile(manifesto, json({ pasta, video, demarcacao, amostras }));
+      await writeFile(manifesto, json({ pasta, video, video_sha256, enquadramento, demarcacao, intervalo_amostras_s, parametros, amostras, alinhamento }));
       await writeFile(join(temporario, "ocupacao.csv"), gerarCsv(amostras));
       await exportarVideo(dados.arquivo, manifesto, join(temporario, "ocupacao.mp4"));
+      await conferirVideo(dados, video_sha256);
       await rename(temporario, join(resultados, nome));
       return { caminho: `data/videos/${pasta}/resultados/${nome}` };
     } finally {
@@ -222,5 +317,5 @@ export function criarBiblioteca(base, exportarVideo) {
     }
   }
 
-  return { listar, localizarPasta, localizarVideo, carregarVagas, salvarVagas, servirVideo, salvarResultados };
+  return { listar, localizarPasta, localizarVideo, assinarVideo, conferirVideo, carregarVagas, salvarVagas, servirVideo, salvarResultados };
 }
