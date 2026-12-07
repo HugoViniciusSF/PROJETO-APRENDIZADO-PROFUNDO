@@ -32,7 +32,7 @@ No diagnóstico do vídeo 1, a detecção padrão retornou zero caixas de carro 
 
 ### Dados e divisão
 
-O vídeo 2 foi usado no piloto e na validação. O vídeo 1 serviu para desenvolver a detecção e o alinhamento na vista aérea. O vídeo 3 é candidato ao teste final e tem uma prévia de 29 instantes com 366 vagas. A avaliação do vídeo 3 depende da confirmação da origem e da revisão manual dos quadros originais.
+O vídeo 2 foi usado no piloto e na validação. O vídeo 1 serviu para desenvolver a detecção e o alinhamento na vista aérea. O vídeo 3 foi reservado ao teste final. A execução produz 29 amostras para 366 vagas, e a avaliação cobre 24 vagas em oito instantes. A origem da gravação ainda precisa ser registrada. [Recorte do teste](data/videos/video_3_teste/recorte_avaliacao.json)
 
 Os arquivos JSON e CSV de `data/` e os pesos pré-treinados `data/yolo26n.pt` e `data/yolo26n-obb.pt` podem ser versionados. Os vídeos ficam na cópia local do projeto.
 
@@ -62,6 +62,14 @@ Para calcular as métricas, use o `deteccao.json` salvo pelo editor e um CSV com
 O `avaliacao.json` registra as métricas, as matrizes de confusão e cada divergência entre rótulo e previsão. O script aceita um recorte de rótulos e informa sua cobertura. A avaliação pelo editor exige a revisão de todos os pares da execução.
 
 Nos resultados novos, o `deteccao.json` guarda os pesos, as classes, os parâmetros da inferência, as versões das bibliotecas e a assinatura SHA-256 do vídeo original. A revisão pelo editor exige essa assinatura. No vídeo 2, a leitura sequencial reduziu o tempo da prévia completa de 25,4 s para 12,8 s em CPU, com as mesmas 33 amostras e previsões. Essa medição inclui a abertura do vídeo, a leitura dos quadros, a carga do modelo e a análise.
+
+### Teste final no vídeo 3
+
+Foram conferidos 192 pares nos quadros originais, com 168 rótulos de ocupada e 24 de livre. **No quadro** e **Estado confirmado** tiveram F1 de **42,99%** e recall de **27,38%**. Em cada saída, 122 vagas ocupadas foram exibidas como livres. O F1 ficou abaixo do mínimo de 92%. [Relatório do teste](data/videos/video_3_teste/resultados/deteccao-2026-12-04T19-02-13-2e0e58f8/revisao/avaliacao.json)
+
+No primeiro quadro, a vaga A125 tinha um veículo estacionado sem caixa detectada. Na A259, havia uma caixa, mas seu centro caiu fora do polígono. O recorte manteve o mesmo estado real para cada vaga nos oito instantes.
+
+Na execução medida em CPU, a inferência e a associação tiveram mediana de 126 ms por amostra. Com leitura e alinhamento dos 849 quadros, o processamento consumiu em média 1.744 ms por amostra, descontada a carga do modelo. A confirmação levou dois segundos a partir da primeira observação divergente nas mudanças confirmadas pelo sistema.
 
 ### Métricas e metas
 

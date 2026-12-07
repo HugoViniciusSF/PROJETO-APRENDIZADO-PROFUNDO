@@ -1,0 +1,56 @@
+{
+  "pasta": "video_3_teste",
+  "video": "video_3.mp4",
+  "video_sha256": "fc1b1888419d89fedd2baad37817d6151175a5ebcaa2e4569251a968043f38bb",
+  "referencia_s": 0,
+  "criterio": "Seleção geométrica reconstituída antes do cruzamento com as previsões. Seis setores na extensão dos centros das vagas, em duas linhas por três colunas. Em cada setor, uma vaga com contorno visível nos oito instantes por posição de quarto e três quartos de cada eixo, escolhendo o centro mais próximo e sem repetir vagas.",
+  "instantes_s": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28
+  ],
+  "setores": {
+    "setor_1": [
+      "A5",
+      "A101",
+      "A13",
+      "A107"
+    ],
+    "setor_2": [
+      "A153",
+      "A207",
+      "A160",
+      "A214"
+    ],
+    "setor_3": [
+      "A251",
+      "A327",
+      "A259",
+      "A334"
+    ],
+    "setor_4": [
+      "A40",
+      "A125",
+      "A47",
+      "A132"
+    ],
+    "setor_5": [
+      "A180",
+      "A231",
+      "A187",
+      "A237"
+    ],
+    "setor_6": [
+      "A275",
+      "A343",
+      "A281",
+      "A350"
+    ]
+  },
+  "total_pares": 192
+}
