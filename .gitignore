@@ -42,6 +42,9 @@ datasets/
 
 # Logs de experimentos e tracking
 mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
 .mlflow/
 runs/
 wandb/

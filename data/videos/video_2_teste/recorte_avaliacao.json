@@ -1,0 +1,56 @@
+{
+  "pasta": "video_2_teste",
+  "video": "video_2.mp4",
+  "video_sha256": "0b47100313e8aa146423a71c0593ae9ded8fb8c1237df4b01a0a5060eb980e7a",
+  "referencia_s": 0,
+  "criterio": "Seleção geométrica em seis setores (duas linhas por três colunas), escolhendo quatro vagas visíveis nos oito instantes por setor nas posições de um quarto e três quartos de cada eixo, sem repetir vagas.",
+  "instantes_s": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28
+  ],
+  "setores": {
+    "setor_1": [
+      "A2",
+      "A16",
+      "A37",
+      "A40"
+    ],
+    "setor_2": [
+      "A61",
+      "A64",
+      "A90",
+      "A93"
+    ],
+    "setor_3": [
+      "A112",
+      "A116",
+      "A138",
+      "A128"
+    ],
+    "setor_4": [
+      "A19",
+      "A22",
+      "A43",
+      "A46"
+    ],
+    "setor_5": [
+      "A66",
+      "A68",
+      "A84",
+      "A87"
+    ],
+    "setor_6": [
+      "A119",
+      "A122",
+      "A131",
+      "A134"
+    ]
+  },
+  "total_pares": 192
+}

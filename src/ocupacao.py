@@ -66,7 +66,9 @@ def carregar_detector(confianca=None, tamanho=None, enquadramento="inclinado"):
     if not isinstance(dispositivo, str) or not dispositivo.strip():
         raise ValueError("Informe o dispositivo em constants.js.")
     confianca = ler_numero(vista, "confianca_minima", maximo=1) if confianca is None else confianca
-    tamanho = ler_numero(constantes, "tamanho_entrada", 1, inteiro=True) if tamanho is None else tamanho
+    # permite definir a escala de entrada por vista ou usar o valor global
+    origem_tamanho = vista if "tamanho_entrada" in vista else constantes
+    tamanho = ler_numero(origem_tamanho, "tamanho_entrada", 1, inteiro=True) if tamanho is None else tamanho
     max_deteccoes = ler_numero(vista, "max_deteccoes", 1, inteiro=True)
 
     dados = Path(__file__).resolve().parents[1] / "data"

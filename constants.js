@@ -6,13 +6,15 @@ export default {
   "vistas": { // configurações de detecção por enquadramento
     "inclinado": { // gravações com vista inclinada
       "pesos": "yolo26n.pt", // arquivo de pesos pré-treinados na pasta data
-      "confianca_minima": 0.25, // menor confiança aceita para detectar um veículo
+      "tamanho_entrada": 1920, // tamanho de entrada na vista inclinada em pixels
+      "confianca_minima": 0.15, // menor confiança aceita para detectar um veículo
       "classes": ["car"], // classes que contam como veículos
       "max_deteccoes": 500 // limite de veículos detectados por quadro
     },
     "aereo": { // gravações vistas de cima
       "pesos": "yolo26n-obb.pt", // arquivo de pesos pré-treinados na pasta data
-      "confianca_minima": 0.40, // menor confiança aceita para detectar um veículo
+      "tamanho_entrada": 960, // tamanho de entrada na vista aérea em pixels
+      "confianca_minima": 0.10, // menor confiança aceita para detectar um veículo
       "classes": ["small vehicle", "large vehicle"], // classes que contam como veículos
       "max_deteccoes": 500 // limite de veículos detectados por quadro
     }

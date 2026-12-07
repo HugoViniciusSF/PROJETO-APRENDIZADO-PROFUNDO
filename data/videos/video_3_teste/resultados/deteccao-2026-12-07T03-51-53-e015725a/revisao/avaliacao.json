@@ -1,0 +1,219 @@
+{
+  "pasta": "video_3_teste",
+  "video": "video_3.mp4",
+  "pares_avaliados": 192,
+  "instantes_avaliados": 8,
+  "vagas_avaliadas": 24,
+  "previsoes_disponiveis": 11107,
+  "rotulos_por_estado": {
+    "livres": 62,
+    "ocupadas": 130
+  },
+  "sem_filtro": {
+    "matriz_confusao": {
+      "vp": 115,
+      "fp": 0,
+      "fn": 15,
+      "vn": 62
+    },
+    "f1": 0.9387755102040817,
+    "recall": 0.8846153846153846,
+    "precisao": 1.0,
+    "acuracia": 0.921875,
+    "total_acertos": 177,
+    "total_erros": 15,
+    "erros": [
+      {
+        "instante_s": 0.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A265",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "com_filtro": {
+    "matriz_confusao": {
+      "vp": 116,
+      "fp": 0,
+      "fn": 14,
+      "vn": 62
+    },
+    "f1": 0.943089430894309,
+    "recall": 0.8923076923076924,
+    "precisao": 1.0,
+    "acuracia": 0.9270833333333334,
+    "total_acertos": 178,
+    "total_erros": 14,
+    "erros": [
+      {
+        "instante_s": 0.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "versao_rotulos": "5df8c7f6d617c387d2b9e2bdfc929814c61e4875cfff73b4ff5acdd21b451c7d"
+}

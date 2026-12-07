@@ -1,0 +1,1113 @@
+{
+  "pasta": "video_3_teste",
+  "video": "video_3.mp4",
+  "pares_avaliados": 192,
+  "instantes_avaliados": 8,
+  "vagas_avaliadas": 24,
+  "previsoes_disponiveis": 11107,
+  "rotulos_por_estado": {
+    "livres": 62,
+    "ocupadas": 130
+  },
+  "sem_filtro": {
+    "matriz_confusao": {
+      "vp": 42,
+      "fp": 0,
+      "fn": 88,
+      "vn": 62
+    },
+    "f1": 0.4883720930232558,
+    "recall": 0.3230769230769231,
+    "precisao": 1.0,
+    "acuracia": 0.5416666666666666,
+    "total_acertos": 104,
+    "total_erros": 88,
+    "erros": [
+      {
+        "instante_s": 0.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A109",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A265",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A265",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A109",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A211",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "com_filtro": {
+    "matriz_confusao": {
+      "vp": 40,
+      "fp": 0,
+      "fn": 90,
+      "vn": 62
+    },
+    "f1": 0.47058823529411764,
+    "recall": 0.3076923076923077,
+    "precisao": 1.0,
+    "acuracia": 0.53125,
+    "total_acertos": 102,
+    "total_erros": 90,
+    "erros": [
+      {
+        "instante_s": 0.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A109",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A265",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 0.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A265",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 4.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A109",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 8.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A103",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A109",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 12.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A258",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 16.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A211",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 20.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A242",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 24.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A12",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A152",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A217",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A235",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A283",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A290",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A340",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A35",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A371",
+        "rotulo": 1,
+        "previsao": 0
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A4",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "versao_rotulos": "5df8c7f6d617c387d2b9e2bdfc929814c61e4875cfff73b4ff5acdd21b451c7d"
+}

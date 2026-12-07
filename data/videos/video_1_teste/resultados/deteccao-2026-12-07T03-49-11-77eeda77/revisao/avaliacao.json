@@ -1,0 +1,43 @@
+{
+  "pasta": "video_1_teste",
+  "video": "video_1.mp4",
+  "pares_avaliados": 192,
+  "instantes_avaliados": 8,
+  "vagas_avaliadas": 24,
+  "previsoes_disponiveis": 14663,
+  "rotulos_por_estado": {
+    "livres": 64,
+    "ocupadas": 128
+  },
+  "sem_filtro": {
+    "matriz_confusao": {
+      "vp": 128,
+      "fp": 0,
+      "fn": 0,
+      "vn": 64
+    },
+    "f1": 1.0,
+    "recall": 1.0,
+    "precisao": 1.0,
+    "acuracia": 1.0,
+    "total_acertos": 192,
+    "total_erros": 0,
+    "erros": []
+  },
+  "com_filtro": {
+    "matriz_confusao": {
+      "vp": 128,
+      "fp": 0,
+      "fn": 0,
+      "vn": 64
+    },
+    "f1": 1.0,
+    "recall": 1.0,
+    "precisao": 1.0,
+    "acuracia": 1.0,
+    "total_acertos": 192,
+    "total_erros": 0,
+    "erros": []
+  },
+  "versao_rotulos": "768be07e599b5e68ec3c1ac0b7d8dd45a3507fa014c73f03639b75149f8e7291"
+}

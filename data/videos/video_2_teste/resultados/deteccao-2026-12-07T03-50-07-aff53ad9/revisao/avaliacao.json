@@ -1,0 +1,63 @@
+{
+  "pasta": "video_2_teste",
+  "video": "video_2.mp4",
+  "pares_avaliados": 192,
+  "instantes_avaliados": 8,
+  "vagas_avaliadas": 24,
+  "previsoes_disponiveis": 4653,
+  "rotulos_por_estado": {
+    "livres": 78,
+    "ocupadas": 114
+  },
+  "sem_filtro": {
+    "matriz_confusao": {
+      "vp": 113,
+      "fp": 0,
+      "fn": 1,
+      "vn": 78
+    },
+    "f1": 0.9955947136563876,
+    "recall": 0.9912280701754386,
+    "precisao": 1.0,
+    "acuracia": 0.9947916666666666,
+    "total_acertos": 191,
+    "total_erros": 1,
+    "erros": [
+      {
+        "instante_s": 24.0,
+        "vaga": "A112",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "com_filtro": {
+    "matriz_confusao": {
+      "vp": 113,
+      "fp": 1,
+      "fn": 1,
+      "vn": 77
+    },
+    "f1": 0.9912280701754386,
+    "recall": 0.9912280701754386,
+    "precisao": 0.9912280701754386,
+    "acuracia": 0.9895833333333334,
+    "total_acertos": 190,
+    "total_erros": 2,
+    "erros": [
+      {
+        "instante_s": 4.0,
+        "vaga": "A46",
+        "rotulo": 0,
+        "previsao": 1
+      },
+      {
+        "instante_s": 28.0,
+        "vaga": "A84",
+        "rotulo": 1,
+        "previsao": 0
+      }
+    ]
+  },
+  "versao_rotulos": "5ce9947b89035f25ef2b0deba2b7299b81c0181c705eacbfbe359f5cd460bf3c"
+}
